@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumber Logic - Wood Block Puzzle Game</title>
+    <meta name="description" content="Lumber Logic is a brain-teasing wood block puzzle game. Strategically place blocks, clear lines, and challenge your mind!">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: #1a0f07;
+            color: #f5e6d3;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated gradient background */
+        .bg-gradient {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(139, 90, 43, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(245, 200, 66, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(76, 40, 10, 0.4) 0%, transparent 50%),
+                linear-gradient(180deg, #2d1b0e 0%, #3d2415 40%, #2d1b0e 100%);
+            z-index: 0;
+            animation: bgShift 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes bgShift {
+            0% { filter: brightness(1); }
+            100% { filter: brightness(1.08); }
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            font-size: 1.6rem;
+            opacity: 0;
+            animation: floatUp linear infinite;
+        }
+        .particle:nth-child(1)  { left: 5%;  animation-delay: 0s;   animation-duration: 18s; }
+        .particle:nth-child(2)  { left: 15%; animation-delay: 3s;   animation-duration: 14s; }
+        .particle:nth-child(3)  { left: 28%; animation-delay: 1s;   animation-duration: 20s; }
+        .particle:nth-child(4)  { left: 40%; animation-delay: 5s;   animation-duration: 16s; }
+        .particle:nth-child(5)  { left: 55%; animation-delay: 2s;   animation-duration: 13s; }
+        .particle:nth-child(6)  { left: 68%; animation-delay: 4s;   animation-duration: 17s; }
+        .particle:nth-child(7)  { left: 78%; animation-delay: 6s;   animation-duration: 15s; }
+        .particle:nth-child(8)  { left: 88%; animation-delay: 1.5s; animation-duration: 19s; }
+        .particle:nth-child(9)  { left: 95%; animation-delay: 7s;   animation-duration: 12s; }
+        .particle:nth-child(10) { left: 35%; animation-delay: 8s;   animation-duration: 21s; }
+
+        @keyframes floatUp {
+            0%   { transform: translateY(110vh) rotate(0deg) scale(0.8); opacity: 0; }
+            5%   { opacity: 0.18; }
+            90%  { opacity: 0.18; }
+            100% { transform: translateY(-10vh) rotate(360deg) scale(1.1); opacity: 0; }
+        }
+
+        /* Navbar */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(26, 15, 7, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(245, 200, 66, 0.1);
+        }
+
+        nav .brand {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.4rem;
+            color: #f5c842;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        nav .nav-links a {
+            color: #c9a87c;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-left: 25px;
+            transition: color 0.2s;
+        }
+
+        nav .nav-links a:hover { color: #f5c842; }
+
+        /* Hero */
+        .hero {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 130px 20px 50px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(245, 200, 66, 0.12);
+            border: 1px solid rgba(245, 200, 66, 0.25);
+            border-radius: 50px;
+            padding: 6px 18px;
+            font-size: 0.85rem;
+            color: #f5c842;
+            font-weight: 700;
+            margin-bottom: 20px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .logo-icon {
+            font-size: 5rem;
+            display: block;
+            margin-bottom: 15px;
+            animation: bounce 2.5s ease infinite;
+            filter: drop-shadow(0 4px 20px rgba(245, 200, 66, 0.3));
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3.5rem;
+            background: linear-gradient(135deg, #ffe082, #f5c842, #e8a020, #f5c842);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            animation: shimmer 3s linear infinite, fadeInUp 0.8s ease;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .hero .tagline {
+            font-size: 1.25rem;
+            color: #c9a87c;
+            font-weight: 600;
+            max-width: 500px;
+            margin: 0 auto 30px;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 36px;
+            background: linear-gradient(135deg, #f5c842, #e8a020);
+            color: #2d1b0e;
+            font-weight: 800;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 6px 25px rgba(245, 200, 66, 0.35);
+            animation: fadeInUp 1.2s ease;
+        }
+
+        .hero-cta:hover {
+            transform: scale(1.06);
+            box-shadow: 0 8px 35px rgba(245, 200, 66, 0.55);
+        }
+
+        /* Stats bar */
+        .stats-bar {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            padding: 30px 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            text-align: center;
+            animation: fadeInUp 1s ease;
+        }
+
+        .stat .number {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2rem;
+            color: #f5c842;
+        }
+
+        .stat .label {
+            font-size: 0.85rem;
+            color: #8a7560;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Container */
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 800px;
+            margin: 0 auto 50px;
+            padding: 0 20px;
+        }
+
+        /* Section titles */
+        .section-title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2rem;
+            color: #f5c842;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(245, 200, 66, 0.12);
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 25px;
+            transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+            border-color: rgba(245, 200, 66, 0.25);
+        }
+
+        .card h2 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.5rem;
+            color: #f5c842;
+            margin-bottom: 14px;
+        }
+
+        .card p {
+            line-height: 1.8;
+            color: #d4c4a8;
+            font-size: 1.05rem;
+        }
+
+        /* Features grid */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-top: 15px;
+        }
+
+        .feature {
+            text-align: center;
+            padding: 25px 15px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            border: 1px solid rgba(245, 200, 66, 0.08);
+            transition: transform 0.3s, background 0.3s, border-color 0.3s;
+        }
+
+        .feature:hover {
+            transform: translateY(-4px);
+            background: rgba(245, 200, 66, 0.06);
+            border-color: rgba(245, 200, 66, 0.2);
+        }
+
+        .feature .icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .feature h3 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1rem;
+            color: #f5c842;
+            margin-bottom: 6px;
+        }
+
+        .feature p { font-size: 0.9rem; color: #b89e78; }
+
+        /* How to play */
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin-top: 10px;
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+            padding: 18px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 14px;
+            border: 1px solid rgba(245, 200, 66, 0.08);
+            transition: background 0.3s;
+        }
+
+        .step:hover {
+            background: rgba(245, 200, 66, 0.04);
+        }
+
+        .step-num {
+            flex-shrink: 0;
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #f5c842, #e8a020);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.2rem;
+            color: #2d1b0e;
+        }
+
+        .step-content h3 {
+            font-size: 1.05rem;
+            color: #f5e6d3;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .step-content p {
+            font-size: 0.92rem;
+            color: #b89e78;
+            line-height: 1.6;
+        }
+
+        /* Links/buttons */
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 30px;
+            background: linear-gradient(135deg, #f5c842, #e8a020);
+            color: #2d1b0e;
+            font-weight: 800;
+            font-size: 1rem;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: transform 0.25s, box-shadow 0.25s;
+            box-shadow: 0 4px 18px rgba(245, 200, 66, 0.3);
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 28px rgba(245, 200, 66, 0.5);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid rgba(245, 200, 66, 0.4);
+            color: #f5c842;
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background: rgba(245, 200, 66, 0.1);
+            border-color: #f5c842;
+            box-shadow: 0 4px 18px rgba(245, 200, 66, 0.15);
+        }
+
+        /* Testimonial / review */
+        .reviews {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-top: 15px;
+        }
+
+        .review {
+            padding: 22px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 14px;
+            border: 1px solid rgba(245, 200, 66, 0.08);
+        }
+
+        .review .stars {
+            color: #f5c842;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .review p {
+            font-size: 0.92rem;
+            color: #c9a87c;
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        .review .reviewer {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #7a6548;
+            font-style: normal;
+            font-weight: 700;
+        }
+
+        /* FAQ */
+        .faq-item {
+            padding: 18px 0;
+            border-bottom: 1px solid rgba(245, 200, 66, 0.08);
+        }
+
+        .faq-item:last-child { border-bottom: none; }
+
+        .faq-item h3 {
+            font-size: 1.05rem;
+            color: #f5e6d3;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .faq-item p {
+            font-size: 0.95rem;
+            color: #b89e78;
+            line-height: 1.7;
+        }
+
+        /* Contact */
+        .contact-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 22px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 50px;
+            border: 1px solid rgba(245, 200, 66, 0.1);
+        }
+
+        .contact-item .icon { font-size: 1.3rem; }
+
+        .contact-item a {
+            color: #f5c842;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .contact-item a:hover { text-decoration: underline; }
+
+        /* Footer */
+        footer {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            padding: 40px 20px;
+            border-top: 1px solid rgba(245, 200, 66, 0.08);
+            margin-top: 30px;
+        }
+
+        footer .footer-brand {
+            font-family: 'Fredoka One', cursive;
+            color: #f5c842;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        footer p {
+            color: #5e4a35;
+            font-size: 0.85rem;
+            line-height: 1.8;
+        }
+
+        footer a {
+            color: #8a7560;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        footer a:hover { color: #f5c842; text-decoration: underline; }
+
+        footer .footer-links {
+            margin-top: 12px;
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        footer .footer-links a { font-weight: 600; }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            nav { padding: 12px 15px; }
+            nav .brand { font-size: 1.1rem; }
+            nav .nav-links a { margin-left: 12px; font-size: 0.85rem; }
+            .hero { padding: 110px 15px 40px; }
+            .hero h1 { font-size: 2.4rem; }
+            .logo-icon { font-size: 3.5rem; }
+            .stats-bar { gap: 20px; }
+            .stat .number { font-size: 1.5rem; }
+            .card { padding: 22px; }
+            .section-title { font-size: 1.5rem; }
+            .features { grid-template-columns: 1fr 1fr; }
+            .reviews { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-gradient"></div>
+
+    <div class="particles">
+        <div class="particle">🪵</div>
+        <div class="particle">🌲</div>
+        <div class="particle">🪓</div>
+        <div class="particle">🌿</div>
+        <div class="particle">🪵</div>
+        <div class="particle">🌲</div>
+        <div class="particle">🍂</div>
+        <div class="particle">🪵</div>
+        <div class="particle">🌿</div>
+        <div class="particle">🪓</div>
+    </div>
+
+    <!-- Navbar -->
+    <nav>
+        <div class="brand">🪵 Lumber Logic</div>
+        <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#how-to-play">How to Play</a>
+            <a href="#reviews">Reviews</a>
+            <a href="#contact">Contact</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <div class="hero">
+        <span class="hero-badge">🎮 Free to Play</span>
+        <span class="logo-icon">🪵</span>
+        <h1>Lumber Logic</h1>
+        <p class="tagline">A brain-teasing wood block puzzle adventure. Place blocks, clear lines, beat your score!</p>
+        <a href="lumber-logic/privacy-policy.html" class="hero-cta">🔒 View Privacy Policy</a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+        <div class="stat">
+            <div class="number">10K+</div>
+            <div class="label">Downloads</div>
+        </div>
+        <div class="stat">
+            <div class="number">4.8 ⭐</div>
+            <div class="label">Rating</div>
+        </div>
+        <div class="stat">
+            <div class="number">100%</div>
+            <div class="label">Private</div>
+        </div>
+        <div class="stat">
+            <div class="number">0</div>
+            <div class="label">Ads</div>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- About -->
+        <div class="card">
+            <h2>🎮 About the Game</h2>
+            <p>
+                Lumber Logic is a beautifully crafted wood-themed block puzzle game that challenges your spatial
+                reasoning and strategic thinking. Drag and drop wooden blocks onto the grid, complete rows and
+                columns to clear them, and keep the board from filling up. Simple to learn, impossible to put down!
+            </p>
+        </div>
+
+        <!-- Features -->
+        <div id="features">
+            <h2 class="section-title">✨ Game Features</h2>
+            <div class="features">
+                <div class="feature">
+                    <span class="icon">🧩</span>
+                    <h3>Addictive Puzzles</h3>
+                    <p>Endless block-matching challenges that keep your brain sharp</p>
+                </div>
+                <div class="feature">
+                    <span class="icon">🏆</span>
+                    <h3>High Scores</h3>
+                    <p>Track your personal best and keep beating your records</p>
+                </div>
+                <div class="feature">
+                    <span class="icon">🔒</span>
+                    <h3>100% Private</h3>
+                    <p>Zero data collection — your privacy is guaranteed</p>
+                </div>
+                <div class="feature">
+                    <span class="icon">🚫</span>
+                    <h3>No Ads</h3>
+                    <p>Clean, distraction-free gameplay experience</p>
+                </div>
+                <div class="feature">
+                    <span class="icon">🎨</span>
+                    <h3>Beautiful Design</h3>
+                    <p>Warm wood textures and smooth animations</p>
+                </div>
+                <div class="feature">
+                    <span class="icon">⚡</span>
+                    <h3>Lightweight</h3>
+                    <p>Runs smoothly even on older devices</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- How to Play -->
+        <div id="how-to-play" style="margin-top: 40px;">
+            <h2 class="section-title">🕹️ How to Play</h2>
+            <div class="card">
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-num">1</div>
+                        <div class="step-content">
+                            <h3>Pick a Block</h3>
+                            <p>Choose from 3 wooden block shapes at the bottom of the screen.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">2</div>
+                        <div class="step-content">
+                            <h3>Place It on the Grid</h3>
+                            <p>Drag the block onto the 8×8 grid. Find the perfect spot for each piece.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">3</div>
+                        <div class="step-content">
+                            <h3>Clear Rows & Columns</h3>
+                            <p>Complete a full row or column to clear it and earn points.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">4</div>
+                        <div class="step-content">
+                            <h3>Keep Going!</h3>
+                            <p>Strategize to survive as long as possible. The game ends when no blocks fit.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reviews -->
+        <div id="reviews" style="margin-top: 40px;">
+            <h2 class="section-title">💬 What Players Say</h2>
+            <div class="reviews">
+                <div class="review">
+                    <div class="stars">★★★★★</div>
+                    <p>"Love this game! So relaxing and addictive. The wood theme is gorgeous."</p>
+                    <div class="reviewer">— Happy Player</div>
+                </div>
+                <div class="review">
+                    <div class="stars">★★★★★</div>
+                    <p>"Finally a puzzle game with no annoying ads or data tracking. Highly recommend!"</p>
+                    <div class="reviewer">— Privacy Fan</div>
+                </div>
+                <div class="review">
+                    <div class="stars">★★★★★</div>
+                    <p>"Simple to learn, hard to master. My new favorite time-killer!"</p>
+                    <div class="reviewer">— Puzzle Lover</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAQ -->
+        <div style="margin-top: 40px;">
+            <h2 class="section-title">❓ Frequently Asked Questions</h2>
+            <div class="card">
+                <div class="faq-item">
+                    <h3>Is Lumber Logic free to play?</h3>
+                    <p>Yes! Lumber Logic is completely free with no hidden costs or in-app purchases.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>Does the game collect my data?</h3>
+                    <p>Absolutely not. We collect zero personal data. Your privacy is fully protected. See our <a href="lumber-logic/privacy-policy.html" style="color:#f5c842;font-weight:700;">Privacy Policy</a> for details.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>Does it work offline?</h3>
+                    <p>Yes! Play anytime, anywhere — no internet connection needed.</p>
+                </div>
+                <div class="faq-item">
+                    <h3>What devices are supported?</h3>
+                    <p>Lumber Logic works on Android devices. Stay tuned for more platforms!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact -->
+        <div id="contact" style="margin-top: 40px;">
+            <h2 class="section-title">📬 Get in Touch</h2>
+            <div class="card" style="text-align:center;">
+                <p>Have questions, suggestions, or just want to say hi? We'd love to hear from you!</p>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <span class="icon">✉️</span>
+                        <a href="mailto:mpulsegames@gmail.com">mpulsegames@gmail.com</a>
+                    </div>
+                </div>
+                <div class="btn-row" style="margin-top:20px;">
+                    <a href="lumber-logic/privacy-policy.html" class="btn">🔒 Privacy Policy</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-brand">🪵 Lumber Logic</div>
+        <p>A product of mPulse Games — crafted with ❤️ for puzzle lovers everywhere.</p>
+        <div class="footer-links">
+            <a href="lumber-logic/privacy-policy.html">Privacy Policy</a>
+            <a href="mailto:mpulsegames@gmail.com">Contact</a>
+            <a href="#features">Features</a>
+            <a href="#how-to-play">How to Play</a>
+        </div>
+        <p style="margin-top:15px;">© 2026 mPulse Games. All rights reserved.</p>
+    </footer>
+</body>
+</html>
