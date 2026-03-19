@@ -4,51 +4,208 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Privacy Policy - Lumber Logic</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #f4f7fa;
-            color: #222;
-            margin: 0;
-            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #2d1b0e 0%, #5a3a1a 50%, #2d1b0e 100%);
+            color: #f5e6d3;
+            min-height: 100vh;
         }
-        .container {
-            max-width: 700px;
-            margin: 40px auto;
-            background: #fff;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-            padding: 40px 30px;
+
+        .header {
+            text-align: center;
+            padding: 50px 20px 20px;
         }
-        h1 {
-            color: #2a7ae2;
+
+        .header a.back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #c9a87c;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
             margin-bottom: 20px;
+            transition: color 0.2s;
         }
-        p {
-            line-height: 1.7;
-            margin-bottom: 18px;
+
+        .header a.back:hover { color: #f5c842; }
+
+        .header .logo-icon {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 8px;
         }
-        a {
-            color: #2a7ae2;
+
+        .header h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #f5c842, #e8a020, #f5c842);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 20px auto 50px;
+            padding: 0 20px;
+        }
+
+        .policy-card {
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(245, 200, 66, 0.15);
+            border-radius: 16px;
+            padding: 35px 30px;
+        }
+
+        .section {
+            margin-bottom: 28px;
+        }
+
+        .section:last-child { margin-bottom: 0; }
+
+        .section h2 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1.2rem;
+            color: #f5c842;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section p {
+            line-height: 1.8;
+            color: #d4c4a8;
+            font-size: 1rem;
+        }
+
+        .section a {
+            color: #f5c842;
+            text-decoration: none;
+            font-weight: 700;
+            transition: color 0.2s;
+        }
+
+        .section a:hover { color: #ffe082; text-decoration: underline; }
+
+        .highlight-box {
+            background: rgba(245, 200, 66, 0.08);
+            border-left: 4px solid #f5c842;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin: 15px 0;
+        }
+
+        .highlight-box p {
+            color: #e8d5b5;
+            font-weight: 600;
+        }
+
+        .updated {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(245, 200, 66, 0.1);
+            color: #7a6548;
+            font-size: 0.9rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 20px;
+            color: #7a6548;
+            font-size: 0.85rem;
+        }
+
+        footer a {
+            color: #c9a87c;
             text-decoration: none;
         }
-        a:hover {
-            text-decoration: underline;
-        }
+
+        footer a:hover { text-decoration: underline; }
+
         @media (max-width: 600px) {
-            .container {
-                padding: 20px 10px;
-            }
+            .header h1 { font-size: 1.8rem; }
+            .policy-card { padding: 25px 18px; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Privacy Policy for Lumber Logic</h1>
-        <p>Your privacy is important to us. Lumber Logic does <strong>not</strong> collect, store, or share any personal information from users. The game does not use cookies, analytics, or third-party tracking technologies.</p>
-        <p>We are committed to providing a safe and private gaming experience. No data is collected from your device or gameplay.</p>
-        <p>If you have any questions or concerns about this privacy policy, please contact us at <a href="mailto:mpulsegames@gmail.com">mpulsegames@gmail.com</a>.</p>
-        <p style="font-size:0.95em;color:#888;">Last updated: March 19, 2026</p>
+    <div class="header">
+        <a href="index.html" class="back">← Back to Lumber Logic</a>
+        <span class="logo-icon">🔒</span>
+        <h1>Privacy Policy</h1>
     </div>
+
+    <div class="container">
+        <div class="policy-card">
+            <div class="section">
+                <h2>🛡️ Your Privacy Matters</h2>
+                <p>
+                    At Lumber Logic, your privacy is our top priority. We believe in complete transparency
+                    about how our game interacts with your data — or rather, how it doesn't.
+                </p>
+            </div>
+
+            <div class="section">
+                <h2>📊 Data Collection</h2>
+                <div class="highlight-box">
+                    <p>Lumber Logic does <strong>NOT</strong> collect, store, or share any personal information from users.</p>
+                </div>
+                <p>
+                    Our game does not use cookies, analytics, advertising SDKs, or any third-party
+                    tracking technologies. We do not access your contacts, photos, location, or any
+                    other data on your device.
+                </p>
+            </div>
+
+            <div class="section">
+                <h2>🎮 Gameplay Data</h2>
+                <p>
+                    All gameplay data, including your scores and progress, is stored locally on your
+                    device only. We have no access to this data, and it is never transmitted to any server.
+                </p>
+            </div>
+
+            <div class="section">
+                <h2>👶 Children's Privacy</h2>
+                <p>
+                    Lumber Logic is safe for players of all ages. Since we do not collect any data,
+                    there are no special concerns regarding children's privacy.
+                </p>
+            </div>
+
+            <div class="section">
+                <h2>📝 Changes to This Policy</h2>
+                <p>
+                    If we ever update this privacy policy, changes will be reflected on this page.
+                    We encourage you to review this page periodically.
+                </p>
+            </div>
+
+            <div class="section">
+                <h2>📬 Contact Us</h2>
+                <p>
+                    If you have any questions or concerns about this privacy policy, please reach out to us at
+                    <a href="mailto:mpulsegames@gmail.com">mpulsegames@gmail.com</a>.
+                </p>
+            </div>
+
+            <div class="updated">
+                Last updated: March 19, 2026
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Made with ❤️ by <a href="mailto:mpulsegames@gmail.com">mPulse Games</a></p>
+        <p style="margin-top:5px;">© 2026 Lumber Logic. All rights reserved.</p>
+    </footer>
 </body>
 </html>
